@@ -13,30 +13,27 @@ def kernel_conv(size, tol):
     r_xy = np.hypot(dx, dy)
     r_cono = np.abs(dz) / np.sqrt(2.0)
     kernel = ((np.abs(r_xy - r_cono) <= tol ) & (np.abs(dz) >= 1)).astype(np.float64)
+    kernel[r_cono > 0] /= r_cono[r_cono > 0]    
+    return kernel
 
 
 
-def transformada_hough(bordes, n_angulos):
-    xs, ys, zs = np.where(bordes)
-    nx, ny, nz = bordes.shape
-    acumulador = np.zeros((nx, ny, nz), dtype=float)
-    thetas = np.linspace(0, 2 * np.pi, n_angulos, endpoint=False)
-    cos_t = np.cos(thetas)
-    sin_t = np.sin(thetas)
-
-    for z0 in range(0, nz, 1):
-        r = np.abs(zs - z0) * (1.0 / np.sqrt(2.0))
-        x0 = xs[:, None] - r[:, None] * cos_t[None, :]
-        y0 = ys[:, None] - r[:, None] * sin_t[None, :]
-
-        ix0 = np.rint(x0).astype(int)
-        iy0 = np.rint(y0).astype(int)
-
-        
-        valido = (ix0 >= 0) & (ix0 < nx) & (iy0 >= 0) & (iy0 < ny)
-        np.add.at(acumulador[:, :, z0], (ix0[valido], iy0[valido]), 1.0)
+def transformada_hough(bordes):
+    
+    kernel = kernel_conv(size=25, tol= 0.6)
+    acumulador = fftconvolve(bordes.astype(np.float64), kernel, mode = "same")
 
     # suavizamos
     acum_suave = ndi.gaussian_filter(acumulador, sigma=1.0)
-    return acumulador, acum_suave
+
+    # encontrar maximos
+    max_local = (acum_suave == ndi.maximum_filter(acum_suave, size=15))
+    coords = np.argwhere(max_local)
+    valores = acum_suave[max_local]
+
+    # ordenar los 5 primeros
+    top5_idx = np.argsort(valores)[::-1][:5]
+    vertices = coords[top5_idx]
+
+    return  vertices, valores[top5_idx], acum_suave
     

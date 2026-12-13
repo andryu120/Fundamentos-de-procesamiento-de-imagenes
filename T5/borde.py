@@ -8,7 +8,7 @@ import skimage as ski
 
 def supresion_no_maximos(magnitud, gx, gy, gz):
     norma = np.hypot(np.hypot(gx, gy), gz)
-    
+    # dividir por la norma
     ux = np.divide(gx, norma, out=np.zeros_like(gx, dtype=float), where=norma > 0)
     uy = np.divide(gy, norma, out=np.zeros_like(gy, dtype=float), where=norma > 0)
     uz = np.divide(gz, norma, out=np.zeros_like(gz, dtype=float), where=norma > 0)
@@ -39,9 +39,10 @@ def supresion_no_maximos(magnitud, gx, gy, gz):
         mascara = (clave_x == dx) & (clave_y == dy) & (clave_z == dz)
         if not np.any(mascara):
             continue
-    
+        
         adelante = M[1 + dx : 1 + dx + nx, 1 + dy : 1 + dy + ny, 1 + dz : 1 + dz + nz]
         atras = M[1 - dx : 1 - dx + nx, 1 - dy : 1 - dy + ny, 1 - dz : 1 - dz + nz]
+
         es_maximo = mascara & (magnitud >= adelante) & (magnitud >= atras)
         resultado[es_maximo] = magnitud[es_maximo]
     return resultado
