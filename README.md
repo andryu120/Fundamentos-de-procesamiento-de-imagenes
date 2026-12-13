@@ -20,5 +20,8 @@ Este repositorio contiene las tareas del curso IEE2714. Dentro de cada carpeta s
     * `Pregunta_1/`: Pirámide Laplaciana y transformada starlet
     * `Pregunta_2/`: Compresión HDR y recuperación de color
 
+* `T5`:
+    * `Pregunta_1/`: Detección de artefactos de streaking en QSM
+
 
 
